@@ -24,9 +24,9 @@ pnpm build
 
 | 変数 | 内容 |
 | --- | --- |
-| `NEXT_PUBLIC_GA_ID` | Google アナリティクス 4 の測定 ID(`G-XXXXXXXXXX`)。未設定の場合、計測コードは読み込まれない |
+| `NEXT_PUBLIC_GTM_ID` | Google タグマネージャーのコンテナ ID(`GTM-XXXXXXX`)。未設定でも、本番ビルドでは `app/layout.tsx` の既定値を使う。開発中は読み込まれない |
 
-ローカルでは `.env.local` に書く。本番(Vercel など)ではホスティング側の環境変数に設定する。`.env*` は git 管理外。
+`NEXT_PUBLIC_` 付きの変数はビルド時に埋め込まれるため、変更後は再デプロイが必要。ローカルでは `.env.local` に書く。`.env*` は git 管理外。
 
 ## ルート
 

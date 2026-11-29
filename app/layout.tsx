@@ -1,4 +1,4 @@
-import { GoogleAnalytics } from "@next/third-parties/google";
+import { GoogleTagManager } from "@next/third-parties/google";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
 import "./globals.css";
@@ -24,8 +24,11 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Google アナリティクス 4 の測定 ID(G-XXXXXXXXXX)。未設定なら読み込まない。
-const gaId = process.env.NEXT_PUBLIC_GA_ID;
+// Google タグマネージャーのコンテナ ID(GTM-XXXXXXX)。公開されても問題のない ID。
+// 環境変数で上書きでき、本番ビルドでは既定値を使う(開発中のアクセスは計測しない)。
+const gtmId =
+  process.env.NEXT_PUBLIC_GTM_ID ??
+  (process.env.NODE_ENV === "production" ? "GTM-PX327QBF" : undefined);
 
 export const metadata: Metadata = {
   title: "BitNavi(ビットナビ)| 登録業者だけを、確認して案内する暗号資産ナビ",
@@ -43,8 +46,8 @@ export default function RootLayout({
       lang="ja"
       className={`${geistSans.variable} ${geistMono.variable} ${notoJp.variable} ${notoSerifJp.variable} h-full antialiased`}
     >
+      {gtmId && <GoogleTagManager gtmId={gtmId} />}
       <body className="min-h-full flex flex-col">{children}</body>
-      {gaId && <GoogleAnalytics gaId={gaId} />}
     </html>
   );
 }
