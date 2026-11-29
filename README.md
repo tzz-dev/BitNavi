@@ -20,6 +20,14 @@ pnpm lint
 pnpm build
 ```
 
+## 環境変数
+
+| 変数 | 内容 |
+| --- | --- |
+| `NEXT_PUBLIC_GA_ID` | Google アナリティクス 4 の測定 ID(`G-XXXXXXXXXX`)。未設定の場合、計測コードは読み込まれない |
+
+ローカルでは `.env.local` に書く。本番(Vercel など)ではホスティング側の環境変数に設定する。`.env*` は git 管理外。
+
 ## ルート
 
 | パス              | 内容                                                                         |
