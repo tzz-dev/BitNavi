@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { Logo } from "@/components/logo";
+
 const nav = [
   { href: "/#exchanges", label: "取引所一覧" },
   { href: "/#compare", label: "手数料比較" },
@@ -11,10 +13,8 @@ const nav = [
 
 export function Wordmark() {
   return (
-    <Link href="/" className="whitespace-nowrap leading-tight font-black tracking-tight">
-      <span className="text-2xl">
-        Bit<em className="not-italic text-primary">Navi</em>
-      </span>
+    <Link href="/" aria-label="BitNavi トップへ" className="whitespace-nowrap">
+      <Logo />
     </Link>
   );
 }
