@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BitNavi(bitnavi.jp)
 
-## Getting Started
+金融庁に登録された暗号資産交換業者だけを収録し、公式リンクを1件ずつ確認して案内する、日本語の暗号資産ナビゲーションサイト。
 
-First, run the development server:
+- 収録は登録業者のみ。無登録業者への送客リンクは置かない
+- 公式リンクは実際に開いて確認し、確認日を表示する
+- 手数料は、販売所のスプレッドを含む「実質コスト」で比較する(抽出日時と算出方法を併記)
+- 数値には必ず出典と時点を付ける。確認できていない項目は「確認中」と表示し、推測で埋めない
+
+## 技術スタック
+
+Next.js 16(App Router)/ React 19 / TypeScript / Tailwind CSS 4 / shadcn/ui(`@base-ui/react`)/ pnpm
+
+## 開発
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev      # http://localhost:3000
+pnpm lint
+pnpm build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## ルート
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| パス              | 内容                                                                         |
+| ----------------- | ---------------------------------------------------------------------------- |
+| `/`               | トップ。確認の仕組み、登録業者の速覧、比較への入口、安全センター             |
+| `/exchanges/[id]` | 業者詳細。基本情報、実質コスト、取扱い銘柄、入出金、沿革(骨架。一部は準備中) |
+| `/tools`          | 取引所以外の定番サイト(ウォレット、相場分析、ニュース等)のリンク集           |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## データの更新
 
-## Learn More
+データはコードの中の TypeScript ファイルで管理しています。
 
-To learn more about Next.js, take a look at the following resources:
+| ファイル                             | 内容                                                     |
+| ------------------------------------ | -------------------------------------------------------- |
+| [lib/exchanges.ts](lib/exchanges.ts) | 登録業者のデータ。詳細ページと安全チェックの元データ     |
+| [lib/facts.ts](lib/facts.ts)         | トップの基礎数字(登録業者数、口座数、警告件数)と沿革の例 |
+| [lib/sites.ts](lib/sites.ts)         | `/tools` のリンク集                                      |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 業者を追加・更新するとき
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `linkVerifiedAt`(YYYY-MM-DD)は、公式リンクを実際に開いて公式ドメインだと確認した日に**だけ**入力する。未設定の間は画面に「確認待ち」と表示され、「確認済」とは表示されない
+- `operator`、`officialUrl`、`history` は出典を確認してから入力する。未設定なら「確認中」と表示される
+- `lib/facts.ts` の数字を更新するときは、`asOf`(時点)と `source`(出典)も一緒に更新する
+- 手数料・スプレッド・銘柄数などの変動する数値は、抽出日時と算出方法を確認できるものだけを掲載する
 
-## Deploy on Vercel
+## 構成
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```text
+app/
+  page.tsx                 トップ
+  exchanges/[id]/page.tsx  業者詳細(generateStaticParams で静的生成)
+  tools/page.tsx           リンク集
+components/                ページ用コンポーネント(ui/ は shadcn)
+lib/                       データと共通関数
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 現状と今後
+
+- 実質コスト比較ページ、銘柄から探す、初心者向け比較、確定申告ガイドは未実装(トップ上では「準備中」と表示)
+- 詳細ページの実質コスト、取扱い銘柄、入出金はデータ構造の設計待ち
