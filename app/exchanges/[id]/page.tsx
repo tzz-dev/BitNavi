@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { defaultNote, exchanges, getExchange } from "@/lib/exchanges";
+import { defaultNote, exchanges, fsaListUrl, getExchange } from "@/lib/exchanges";
 
 export const dynamicParams = false;
 
@@ -77,11 +77,41 @@ export default async function ExchangePage({
             <section className={`${card} p-6`} aria-labelledby="basic-h">
               <h2 id="basic-h" className="mb-4 text-lg font-bold">基本情報</h2>
               <dl className="m-0 divide-y divide-border text-sm">
-                <Row label="運営会社">{e.operator ?? <Pending />}</Row>
+                <Row label="運営会社">
+                  {e.operator ?? <Pending />}
+                  {e.operator && e.companyPageUrl && (
+                    <a
+                      href={e.companyPageUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ml-2 text-xs text-primary underline underline-offset-4"
+                    >
+                      会社概要
+                    </a>
+                  )}
+                </Row>
                 <Row label="登録区分">
                   {e.status === "registered" ? "暗号資産交換業者(金融庁登録)" : <Pending />}
                 </Row>
-                <Row label="登録番号"><Pending>金融庁の登録一覧で照合予定</Pending></Row>
+                <Row label="登録番号">
+                  {e.registrationNumber ? (
+                    <>
+                      {e.registrationNumber}
+                      <a
+                        href={fsaListUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ml-2 text-xs text-primary underline underline-offset-4"
+                      >
+                        金融庁の登録一覧
+                      </a>
+                    </>
+                  ) : (
+                    <Pending>金融庁の登録一覧で照合予定</Pending>
+                  )}
+                </Row>
+                <Row label="登録日">{e.registeredAt ?? <Pending>登録一覧で照合予定</Pending>}</Row>
+                <Row label="所在地">{e.headquarters ?? <Pending />}</Row>
                 <Row label="公式サイト">
                   {e.officialUrl ? (
                     <>
