@@ -5,11 +5,13 @@ import { useEffect, useMemo, useState } from "react";
 
 import { EXCHANGE_SEARCH_EVENT } from "@/components/hero-search";
 import { defaultNote, exchanges, normalize } from "@/lib/exchanges";
+import { facts } from "@/lib/facts";
 import { cn } from "@/lib/utils";
 
 export function ExchangeTable() {
   const [q, setQ] = useState("");
   const [showAll, setShowAll] = useState(false);
+  const total = facts.registeredOperators.value;
 
   useEffect(() => {
     const onSearch = (e: Event) => setQ(String((e as CustomEvent).detail ?? ""));
@@ -38,7 +40,7 @@ export function ExchangeTable() {
         />
         <div role="group" aria-label="表示切替" className="flex overflow-hidden rounded-[10px] border border-border bg-card">
           <SegButton pressed={!showAll} onClick={() => setShowAll(false)}>個人向け主要</SegButton>
-          <SegButton pressed={showAll} onClick={() => setShowAll(true)}>全27社について</SegButton>
+          <SegButton pressed={showAll} onClick={() => setShowAll(true)}>全{total}社について</SegButton>
         </div>
       </div>
 
@@ -87,14 +89,14 @@ export function ExchangeTable() {
 
         {rows.length === 0 && (
           <p className="m-0 px-5 py-7 text-center text-sm text-muted-foreground">
-            該当する業者が見つかりませんでした。表記ゆれ(英語/カタカナ)を変えてお試しください。登録27社にない名前は、
+            該当する業者が見つかりませんでした。表記ゆれ(英語/カタカナ)を変えてお試しください。登録{total}社にない名前は、
             <a className="text-primary underline underline-offset-4" href="#security">安全センター</a>で確認してください。
           </p>
         )}
 
         {showAll && (
           <div className="border-t border-border bg-muted/50 px-5 py-4 text-sm text-ink-2">
-            <b className="text-foreground">全27社(金融庁登録一覧ベース)</b>
+            <b className="text-foreground">全{total}社(金融庁登録一覧ベース)</b>
             :残りの業者は法人向け・特化型が中心です。全社の一覧は準備中で、現在は主要{exchanges.length}社のみ掲載しています。
           </div>
         )}

@@ -48,11 +48,14 @@ export type CheckResult =
   | { kind: "closed" }
   | { kind: "unknown" };
 
+/** サービス終了済みの業者の表記(空白除去後の完全一致)。前方一致だと「dmm〜」を名乗る別サービスまで終了扱いになる。 */
+const CLOSED_ALIASES = ["dmm", "dmmbitcoin", "dmmビットコイン", "dmmbtc"];
+
 /** 完全一致(表記ゆれ込み)のみ。部分一致は偽陽性を生むため使わない。 */
 export function checkOperator(input: string): CheckResult {
   const q = normalize(input);
   if (!q) return { kind: "empty" };
-  if (q.replace(/\s/g, "").startsWith("dmm")) return { kind: "closed" };
+  if (CLOSED_ALIASES.includes(q.replace(/\s/g, ""))) return { kind: "closed" };
   const hit = exchanges.find((e) =>
     [e.name, e.kana, ...e.aliases].some((n) => normalize(n) === q),
   );
